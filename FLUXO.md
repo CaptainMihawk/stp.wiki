@@ -403,6 +403,48 @@ ou
 ```
 
 
+## listar_historico_solicitacao
+
+**Quem pode usar:** gestor responsável
+
+**Body**
+
+```json
+{
+  "action": "listar_historico_solicitacao",
+  "solicitacao_id": 42,
+  "page": 1,
+  "per_page": 50
+}
+```
+
+**Regras de negócio**
+
+- Apenas o gestor responsável da solicitação pode consultar.
+- `page` e `per_page` são opcionais (padrão: `page = 1`, `per_page = 50`, máximo `per_page = 100`).
+- Ordenado por `alterado_em` decrescente.
+
+**Response 200**
+
+```json
+{
+  "data": [{
+    "id": 1,
+    "status_anterior": "aguardando_cedente",
+    "status_novo": "pendente",
+    "alterado_em": "2026-06-01T18:00:00Z",
+    "alterado_por_profile": { "nome_completo": "Maria Lima", "matricula": "MAT002" }
+  }],
+  "pagination": {
+    "page": 1,
+    "per_page": 50,
+    "total": 3,
+    "total_pages": 1
+  }
+}
+```
+
+
 ---
 # Setores
 Endpoint: /functions/v1/setores
@@ -718,6 +760,47 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
   "atualizado_em": "2026-06-01T10:30:00Z"
 }
 ```
+
+### listar_historico_admin
+
+**Body**
+
+```json
+{
+  "action": "listar_historico_admin",
+  "page": 1,
+  "per_page": 50
+}
+```
+
+**Regras de negócio**
+
+- Somente ADMIN.
+- Retorna todo o histórico de mudanças de status de todas as solicitações.
+- `page` e `per_page` são opcionais (padrão: `page = 1`, `per_page = 50`, máximo `per_page = 100`).
+- Ordenado por `alterado_em` decrescente.
+
+**Response 200**
+
+```json
+{
+  "data": [{
+    "id": 1,
+    "status_anterior": "aguardando_cedente",
+    "status_novo": "pendente",
+    "alterado_em": "2026-06-01T18:00:00Z",
+    "solicitacao": { "id": 42, "setor": { "nome": "UTI" } },
+    "alterado_por_profile": { "nome_completo": "Maria Lima", "matricula": "MAT002" }
+  }],
+  "pagination": {
+    "page": 1,
+    "per_page": 50,
+    "total": 10,
+    "total_pages": 1
+  }
+}
+```
+
 
 ---
 # Histórico de Solicitações

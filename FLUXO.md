@@ -653,7 +653,7 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
 
 ---
 
-## Erros padrão
+# Erros padrão
 
 ```json
 {

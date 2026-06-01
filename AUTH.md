@@ -1,5 +1,3 @@
-# AUTH
-
 ## Visão geral
 
 Toda autenticação do sistema usa o Supabase Auth com JWT. O ADMIN é o único responsável por criar e gerenciar usuários — não existe auto-cadastro.

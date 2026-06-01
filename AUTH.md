@@ -77,7 +77,7 @@ O JWT retornado deve ser enviado no header `Authorization: Bearer <jwt>` em toda
 
 ---
 
-## Roles
+# Roles
 
 ### Role global — `profiles.role`
 
@@ -102,11 +102,11 @@ Um usuário pode ser `GESTOR` em um setor e `MEMBRO` em outro simultaneamente.
 
 ---
 
-## Vincular usuário a setor após criação
+# Vincular usuário a setor após criação
 
 Se o usuário foi criado sem setor, o ADMIN pode vinculá-lo depois via `/functions/v1/setores` com `action: vincular_membro`.  Verifique o fluxo para mais informações
 
-## Erros
+# Erros
 
 ```json
 {

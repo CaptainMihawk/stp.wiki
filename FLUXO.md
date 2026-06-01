@@ -6,19 +6,6 @@ Se o cedente recusar, o fluxo termina em `recusado_cedente`.
 
 Cancelamento e revogação podem ocorrer em qualquer ponto do fluxo ativo.
 
-Status
-
-| Status | Significado |
-| --- | --- |
-| `aguardando_cedente` | Solicitação criada e aguardando resposta do cedente |
-| `pendente` | Cedente aceitou e agora aguarda o gestor |
-| `aprovado` | Gestor aprovou a troca |
-| `recusado_cedente` | Cedente recusou a troca |
-| `recusado_gestor` | Gestor recusou a troca |
-| `cancelado` | Requisitante cancelou antes do cedente responder |
-| `pedido_revogacao` | Requisitante ou cedente solicitou cancelamento ao gestor |
-| `revogado` | Gestor revogou a solicitação |
-
 ---
 # Solicitações
 Endpoint: /functions/v1/solicitacoes
@@ -676,3 +663,17 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
 | `CONFLICT` | 409 | nome de setor duplicado |
 | `LIMITE_MENSAL` | 422 | usuário atingiu o limite de solicitações do mês |
 | `SELF_DEACTIVATION` | 403 | admin tentou desativar a si mesmo |
+
+# Status
+
+| Status | Significado |
+| --- | --- |
+| `aguardando_cedente` | Solicitação criada e aguardando resposta do cedente |
+| `pendente` | Cedente aceitou e agora aguarda o gestor |
+| `aprovado` | Gestor aprovou a troca |
+| `recusado_cedente` | Cedente recusou a troca |
+| `recusado_gestor` | Gestor recusou a troca |
+| `cancelado` | Requisitante cancelou antes do cedente responder |
+| `pedido_revogacao` | Requisitante ou cedente solicitou cancelamento ao gestor |
+| `revogado` | Gestor revogou a solicitação |
+

@@ -1,9 +1,9 @@
-# Visão geral
+Visão geral
 
 Toda autenticação do sistema usa o Supabase Auth com JWT. O ADMIN é o único responsável por criar e gerenciar usuários — não existe auto-cadastro.
 
 
-## Criar Usuários
+# Criar Usuários
 Endpoint: `/functions/v1/create-user`
 
 **Quem pode usar:** ADMIN

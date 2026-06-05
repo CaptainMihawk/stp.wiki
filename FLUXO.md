@@ -766,7 +766,7 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
 | Campo | Obrigatório | Descrição |
 | --- | --- | --- |
 | `matricula` | ✅ | 4–12 caracteres. |
-| `nome_completo` | ✅ | 12–64 caracteres |
+| `nome_completo` | ✅ | 10–64 caracteres |
 
 ### listar_configuracoes
 

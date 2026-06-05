@@ -671,18 +671,6 @@ Mesmo padrão da `solicitacoes` — único endpoint com `action` no body.
 ```json
 { "setor_id": 1, "ativo": false }
 ```
-
----
-# ADMIN
-Endpoint: /functions/v1/admin
-
-```
-POST /functions/v1/admin
-Authorization: Bearer <jwt>
-Content-Type: application/json
-```
-
-Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiadas de gerenciamento de usuários e configurações.
 ### reativar_setor
 
 **Quem pode usar:** ADMIN
@@ -697,6 +685,18 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
 
 **Response 200**
 { "setor_id": 1, "ativo": true }
+
+---
+# ADMIN
+Endpoint: /functions/v1/admin
+
+```
+POST /functions/v1/admin
+Authorization: Bearer <jwt>
+Content-Type: application/json
+```
+
+Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiadas de gerenciamento de usuários e configurações.
 
 ### listar_usuarios
 

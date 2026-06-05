@@ -683,6 +683,20 @@ Content-Type: application/json
 ```
 
 Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiadas de gerenciamento de usuários e configurações.
+### reativar_setor
+
+**Quem pode usar:** ADMIN
+
+**Body**
+{ "action": "reativar_setor", "setor_id": 1 }
+
+**Regras de negócio**
+- Somente ADMIN.
+- Reativa apenas o setor — vínculos de membros devem ser reativados separadamente via `vincular_membro`.
+- Erro `INVALID_STATUS` se o setor já estiver ativo.
+
+**Response 200**
+{ "setor_id": 1, "ativo": true }
 
 ### listar_usuarios
 
@@ -777,6 +791,7 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
 - Somente ADMIN.
 - Define `profiles.ativo = false`.
 - Admin não pode desativar a si mesmo → erro `SELF_DEACTIVATION`.
+- Desativa também todos os vínculos profiles_setores do usuário automaticamente.
 - Não deleta o usuário — histórico de solicitações preservado.
 
 **Response 200**

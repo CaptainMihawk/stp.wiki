@@ -1068,6 +1068,45 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
   }
 }
 ```
+# Perfil
+
+**Endpoint:** `functions/v1/perfil`
+
+```
+POST functions/v1/perfil
+Authorization: Bearer {jwt}
+Content-Type: application/json
+```
+
+Operações relacionadas ao perfil do próprio usuário autenticado. O comportamento é definido pelo campo `action`.
+
+## alterar_senha
+
+**Quem pode usar:** qualquer usuário autenticado
+
+**Body**
+
+```json
+{
+  "action": "alterar_senha",
+  "senha_atual": "minhasenha123",
+  "nova_senha": "novasenha456"
+}
+```
+
+**Regras de negócio**
+
+* `senha_atual` e `nova_senha` são obrigatórios.
+* `nova_senha` deve ter no mínimo 8 caracteres.
+* `nova_senha` deve ser diferente de `senha_atual`.
+* A senha atual é validada via autenticação — se incorreta, retorna erro `INVALID_CREDENTIALS`.
+* Após a troca bem-sucedida, **todas as sessões ativas são invalidadas** (inclusive a atual). O frontend deve redirecionar para o login.
+
+**Response 200**
+
+```json
+{ "success": true }
+```
 
 
 ---
@@ -1146,6 +1185,7 @@ Controla usuários impedidos de participar de trocas (como requisitante ou ceden
 | `SELF_DEACTIVATION` | 403 | admin tentou desativar a si mesmo |
 | `MATRICULA_DUPLICADA` | 409 | matrícula já está em uso por outro usuário |
 | `USUARIO_BLOQUEADO_MES` | 422 | requisitante ou cedente está bloqueado para trocas neste mês neste setor |
+|`INVALID_CREDENTIALS`|401|senha atual incorreta|
 # Status
 
 | Status | Significado |

@@ -183,7 +183,7 @@ ou
 
 **Regras de negócio**
 
-- Requisitante pode solicitar a partir de `aguardando_cedente`, `pendente` ou `aprovado`.
+- Requisitante pode solicitar a partir de `pendente` ou `aprovado`.
 - Cedente pode solicitar a partir de `pendente` ou `aprovado`.
 - `justificativa` é obrigatória.
 - O status anterior é salvo internamente para permitir reversão pelo gestor.
@@ -409,7 +409,7 @@ ou
 - `status` é opcional — filtra por status específico. Valores aceitos: `aguardando_cedente`, `pendente`, `aprovado`, `recusado_cedente`, `recusado_gestor`, `cancelado`, `pedido_revogacao`, `revogado`.
 - `mes` é opcional — formato `YYYY-MM` (ex: `"2026-06"`), filtra por `criado_em`. Os dois filtros são independentes e combináveis.
 - Cada item retorna `bloqueado_mes` no objeto `requisitante` e `cedente`, indicando se o usuário está bloqueado neste setor no mês corrente.
-
+- Restrito a usuários com role_setor = 'GESTOR' ativo em algum setor. Retorna 403 FORBIDDEN caso contrário.
 **Response 200**
 
 ```json
@@ -1068,45 +1068,6 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
   }
 }
 ```
-# Perfil
-
-**Endpoint:** `functions/v1/perfil`
-
-```
-POST functions/v1/perfil
-Authorization: Bearer {jwt}
-Content-Type: application/json
-```
-
-Operações relacionadas ao perfil do próprio usuário autenticado. O comportamento é definido pelo campo `action`.
-
-## alterar_senha
-
-**Quem pode usar:** qualquer usuário autenticado
-
-**Body**
-
-```json
-{
-  "action": "alterar_senha",
-  "senha_atual": "minhasenha123",
-  "nova_senha": "novasenha456"
-}
-```
-
-**Regras de negócio**
-
-* `senha_atual` e `nova_senha` são obrigatórios.
-* `nova_senha` deve ter no mínimo 8 caracteres.
-* `nova_senha` deve ser diferente de `senha_atual`.
-* A senha atual é validada via autenticação — se incorreta, retorna erro `INVALID_CREDENTIALS`.
-* Após a troca bem-sucedida, **todas as sessões ativas são invalidadas** (inclusive a atual). O frontend deve redirecionar para o login.
-
-**Response 200**
-
-```json
-{ "success": true }
-```
 
 
 ---
@@ -1185,7 +1146,6 @@ Controla usuários impedidos de participar de trocas (como requisitante ou ceden
 | `SELF_DEACTIVATION` | 403 | admin tentou desativar a si mesmo |
 | `MATRICULA_DUPLICADA` | 409 | matrícula já está em uso por outro usuário |
 | `USUARIO_BLOQUEADO_MES` | 422 | requisitante ou cedente está bloqueado para trocas neste mês neste setor |
-|`INVALID_CREDENTIALS`|401|senha atual incorreta|
 # Status
 
 | Status | Significado |

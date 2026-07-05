@@ -843,7 +843,6 @@ Exclusivo para usuários com `role = 'ADMIN'`. Concentra operações privilegiad
 
 - Somente ADMIN.
 - Retorna todos os profiles com email e último login vindos do auth.
-- Não expõe `encrypted_password` nem tokens internos.
 - `ativo` e `role` são independentes e combináveis.
 - Sem filtros, retorna todos os usuários paginados.
 

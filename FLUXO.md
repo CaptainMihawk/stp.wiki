@@ -64,7 +64,7 @@ Todas as operações usam o mesmo endpoint. O comportamento é definido pelo cam
 - O cedente precisa existir e estar ativo.
 - O `setor_id` enviado deve pertencer a um setor com `ativo = true`.
 - Verifica que o requisitante possui vínculo ativo no `setor_id` enviado.
-- `gestor_responsavel_id` é resolvido automaticamente pelo backend: busca um `profile_id` com `role_setor = 'GESTOR'` e `ativo = true` no setor → se não encontrar, retorna erro `SETOR_SEM_GESTOR`. Este campo é atualizado posteriormente pelo gestor que agir sobre a solicitação.
+- `gestor_responsavel_id` é resolvido automaticamente pelo backend: busca um `profile_id` com `role_setor = 'GESTOR'` e `ativo = true` no setor. Se não encontrar, o campo será NULL e a solicitação poderá ser respondida por qualquer gestor ativo do setor posteriormente.
 - `turno_requisitante` e `turno_cedente` devem pertencer ao mesmo grupo de carga horária → se divergir, retorna erro `TURNOS_INCOMPATIVEIS`.
 - A solicitação nasce com status `aguardando_cedente`.
 - O limite mensal é compartilhado: conta todas as solicitações do mês onde o usuário aparece como `requisitante_id` **ou** `cedente_id`, com status diferente de `cancelado`, `recusado_cedente`, `recusado_gestor` ou `revogado`. Se o total atingir `limite_solicitacoes_mensal` (configurável via `/admin`, padrão 5), retorna erro `LIMITE_MENSAL`.
@@ -645,7 +645,7 @@ Mesmo padrão da `solicitacoes` — único endpoint com `action` no body.
 **Regras de negócio**
 
 - Somente ADMIN.
-- Define `setores.ativo = false` e desativa todos os vínculos `profiles_setores` do setor automaticamente.
+- Define `setores.ativo = false` e remove todos os vínculos `profiles_setores` do setor.
 - Bloqueia novas solicitações neste setor (`SETOR_SEM_GESTOR` não se aplica — o setor já não passa na validação `ativo = true`).
 - Solicitações já existentes não são afetadas.
 - Erro `INVALID_STATUS` se o setor já estiver inativo.
@@ -669,13 +669,49 @@ Mesmo padrão da `solicitacoes` — único endpoint com `action` no body.
 **Regras de negócio**
 
 - Somente ADMIN.
-- Reativa apenas o setor — vínculos de membros devem ser reativados separadamente via `vincular_membro`.
+- Reativa apenas o setor — vínculos de membros foram removidos e devem ser recriados via `vincular_membro`.
 - Erro `INVALID_STATUS` se o setor já estiver ativo.
 
 **Response 200**
 
 ```json
 { "setor_id": 1, "ativo": true }
+```
+
+## alterar_role_setor
+
+**Quem pode usar:** ADMIN
+
+**Body**
+
+```json
+{
+  "action": "alterar_role_setor",
+  "profile_id": "uuid",
+  "setor_id": 1,
+  "novo_role_setor": "GESTOR"
+}
+```
+
+| Campo | Obrigatório | Descrição |
+| --- | --- | --- |
+| `profile_id` | ✅ | UUID do usuário |
+| `setor_id` | ✅ | ID do setor |
+| `novo_role_setor` | ✅ | `MEMBRO` ou `GESTOR` |
+
+**Regras de negócio**
+
+- Somente ADMIN.
+- Vínculo deve existir e estar ativo — erro `NOT_FOUND` caso contrário.
+- `novo_role_setor` deve ser diferente do atual — erro `INVALID_PAYLOAD` caso contrário.
+- `novo_role_setor` deve ser `MEMBRO` ou `GESTOR` — erro `INVALID_PAYLOAD` caso contrário.
+- Um GESTOR pode ser alterado para MEMBRO mesmo que seja o único gestor do setor. O setor ficará sem gestor ativo até que um novo gestor seja designado.
+- Preserva `criado_em` e demais campos do vínculo.
+
+**Response 200**
+
+```json
+{ "profile_id": "uuid", "setor_id": 1, "role_setor": "GESTOR", "ativo": true }
 ```
 
 ## vincular_membro
@@ -704,7 +740,7 @@ Mesmo padrão da `solicitacoes` — único endpoint com `action` no body.
 **Regras de negócio**
 
 - Somente ADMIN.
-- Se o vínculo já existir com `ativo = false`: reativa em vez de inserir duplicata.
+- Erro `CONFLICT` se o usuário já possuir vínculo ativo neste setor. Use `alterar_role_setor` para mudar o role.
 - Código de `funcao` inválido ou inativo → erro `FUNCAO_INVALIDA`.
 
 **Response 201**
@@ -730,13 +766,14 @@ Mesmo padrão da `solicitacoes` — único endpoint com `action` no body.
 **Regras de negócio**
 
 - Somente ADMIN.
-- Faz `ativo = false` no vínculo, não deleta.
-- Histórico preservado.
+- Remove completamente o vínculo entre o usuário e o setor (hard delete).
+- Histórico de solicitações é preservado (referencia `profiles` e `setores` diretamente).
+- Use `vincular_membro` para recriar o vínculo posteriormente.
 
 **Response 200**
 
 ```json
-{ "profile_id": "uuid", "setor_id": 1, "ativo": false }
+{ "profile_id": "uuid", "setor_id": 1, "removido": true }
 ```
 
 ## listar_setores
@@ -1438,7 +1475,7 @@ Representa as funções institucionais que os profissionais exercem nos setores 
 | `NOT_FOUND` | 404 | solicitação ou recurso não encontrado |
 | `INVALID_PAYLOAD` | 400 | body inválido |
 | `SELF_REQUEST` | 400 | requisitante e cedente são a mesma pessoa |
-| `SETOR_SEM_GESTOR` | 422 | setor não possui gestor ativo |
+
 | `TURNOS_INCOMPATIVEIS` | 422 | turnos com cargas horárias diferentes |
 | `DATA_TURNO_INDISPONIVEL` | 422 | requisitante ou cedente já possui troca ativa na mesma data+turno |
 | `CONFLICT` | 409 | nome de setor duplicado / bloqueio já existente |

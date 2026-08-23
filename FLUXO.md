@@ -1,5 +1,7 @@
 # Fluxo do Sistema de Troca de Plantão
 
+**Versão: V0.31.0** 
+
 A troca de plantão segue esta ordem:
 
 `criar_solicitacao` → `aguardando_cedente` → `cedente_responder` → `pendente` → `gestor_responder` → `aprovado` ou `recusado_gestor`
@@ -67,8 +69,8 @@ Todas as operações usam o mesmo endpoint. O comportamento é definido pelo cam
 - `gestor_responsavel_id` é resolvido automaticamente pelo backend: busca um `profile_id` com `role_setor = 'GESTOR'` e `ativo = true` no setor. Se não encontrar, o campo será NULL e a solicitação poderá ser respondida por qualquer gestor ativo do setor posteriormente.
 - `turno_requisitante` e `turno_cedente` devem pertencer ao mesmo grupo de carga horária → se divergir, retorna erro `TURNOS_INCOMPATIVEIS`.
 - A solicitação nasce com status `aguardando_cedente`.
-- O limite mensal é compartilhado: conta todas as solicitações do mês onde o usuário aparece como `requisitante_id` **ou** `cedente_id`, com status diferente de `cancelado`, `recusado_cedente`, `recusado_gestor` ou `revogado`. Se o total atingir `limite_solicitacoes_mensal` (configurável via `/admin`, padrão 5), retorna erro `LIMITE_MENSAL`.
-- O mês de referência do bloqueio é derivado de `data_requisitante`. Se o **requisitante** estiver bloqueado neste setor e mês, retorna erro `USUARIO_BLOQUEADO_MES`. Se o **cedente** estiver bloqueado, também retorna `USUARIO_BLOQUEADO_MES` — com mensagem distinta indicando que o problema é o cedente.
+- O limite mensal é compartilhado e contado pelo **mês da data da troca**, conforme o papel: o usuário aparece como `requisitante_id` (conta pelo mês de `data_requisitante`) **ou** `cedente_id` (conta pelo mês de `data_cedente`), com status diferente de `cancelado`, `recusado_cedente`, `recusado_gestor` ou `revogado`. Se o total do requisitante atingir `limite_solicitacoes_mensal` (configurável via `/admin`, padrão 5), retorna erro `LIMITE_MENSAL`. O **cedente** também é validado na criação, pelo mês de `data_cedente` — se atingiu o limite, retorna `LIMITE_MENSAL` com mensagem indicando que o problema é o cedente.
+- O bloqueio considera o mês da **própria troca de cada papel**: requisitante → mês de `data_requisitante`; cedente → mês de `data_cedente`. Se o **requisitante** estiver bloqueado neste setor e mês, retorna erro `USUARIO_BLOQUEADO_MES`. Se o **cedente** estiver bloqueado, também retorna `USUARIO_BLOQUEADO_MES` — com mensagem distinta indicando que o problema é o cedente.
 - Se o requisitante possuir `funcao` definida no vínculo do setor, o backend busca a `funcao` do cedente no mesmo setor. Se ambas forem não-nulas e divergirem, retorna erro `FUNCAO_INCOMPATIVEL`. Vínculos sem função cadastrada são ignorados na validação.
 - `funcao` é derivada automaticamente do vínculo do requisitante e salva na solicitação — sem campo no body.
 - Verifica se o requisitante ou o cedente já possuem uma troca ativa para a mesma data e turno (via `fn_checar_conflito_data_turno`). Se houver conflito, retorna erro `DATA_TURNO_INDISPONIVEL`.
@@ -99,6 +101,7 @@ Todas as operações usam o mesmo endpoint. O comportamento é definido pelo cam
 - Só é permitido responder quando o status for `aguardando_cedente`.
 - Se `aceitar = true`, o status vira `pendente`.
 - Se `aceitar = false`, o status vira `recusado_cedente`.
+- Ao aceitar, o backend **revalida a cota mensal do cedente** no mês de `data_cedente`. Se a cota estiver estourada (`utilizadas > limite`), retorna `LIMITE_MENSAL` sem alterar o status (a solicitação permanece `aguardando_cedente`).
 
 **Response 200**
 
@@ -323,13 +326,15 @@ ou
 
 ```json
 {
-  "action": "contar_solicitacoes_mes"
+  "action": "contar_solicitacoes_mes",
+  "mes_referencia": "2026-07"
 }
 ```
 
 **Regras de negócio**
 
-- Conta todas as solicitações do mês corrente onde o usuário aparece como `requisitante_id` ou `cedente_id`.
+- Conta as solicitações do mês informado onde o usuário aparece como `requisitante_id` (pelo mês de `data_requisitante`) ou `cedente_id` (pelo mês de `data_cedente`).
+- `mes_referencia` é opcional (formato `YYYY-MM`). Sem o campo, usa o mês corrente.
 - Exclui status `cancelado`, `recusado_cedente`, `recusado_gestor` e `revogado`.
 - Retorna também o limite configurado e o mês de referência.
 
@@ -1454,7 +1459,7 @@ Controla usuários impedidos de participar de trocas (como requisitante ou ceden
 - Unique constraint em `(profile_id, setor_id, mes_referencia)` — um bloqueio por pessoa por setor por mês.
 - O bloqueio impede o usuário de aparecer como **requisitante ou cedente** em novas solicitações naquele setor e mês.
 - Bloqueios não afetam solicitações já existentes.
-- O mês de referência é derivado de `data_requisitante` no momento da criação da solicitação.
+- O mês de referência é derivado da data da troca de cada papel no momento da criação: requisitante → `data_requisitante`; cedente → `data_cedente`.
 - Gerenciado via actions `bloquear_usuario_mes` e `desbloquear_usuario_mes` em `/functions/v1/solicitacoes`.
 
 ---
